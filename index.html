@@ -577,7 +577,85 @@
       viewDate: new Date().toISOString().slice(0, 7) // YYYY-MM
     };
 
-    // Estado temporal de desbloqueo por aporte: `${expenseId}_${shareIndex}` -> boolean const unlockedShares = new Map();  const $ = (id) => document.getElementById(id);  function showToast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(showToast._timer); showToast._timer = setTimeout(() => t.classList.remove('show'), 2200); }  function formatMoney(num) { const n = Number(num) \vert{}\vert{} 0; return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n); }  function loadState() { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed.expenses)) { state.expenses = parsed.expenses; } if (parsed.filter) state.filter = parsed.filter; if (parsed.viewDate) state.viewDate = parsed.viewDate; } } catch (e) { console.warn('Error cargando datos locales:', e); } }  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn('Error guardando datos locales:', e); } }  function isExpenseSettled(exp) { const allSharesPaid = Array.isArray(exp.shares) && exp.shares.length > 0 && exp.shares.every(s => s.paid); const allInstallmentsPaid = exp.installments && exp.installments.total > 0 ? exp.installments.paid >= exp.installments.total : true; return allSharesPaid && allInstallmentsPaid; }  function getPendingAmount(exp) { if (isExpenseSettled(exp)) return 0; const total = Number(exp.amount) \vert{}\vert{} 0; if (!Array.isArray(exp.shares) \vert{}\vert{} exp.shares.length === 0) return total; const unpaidShares = exp.shares.filter(s => !s.paid); if (unpaidShares.length === 0) return 0; return unpaidShares.reduce((acc, s) => acc + (Number(s.amount) \vert{}\vert{} 0), 0); }  function shiftMonth(delta) { const [y, m] = state.viewDate.split('-').map(Number); const d = new Date(y, (m - 1) + delta, 1); const ny = d.getFullYear(); const nm = String(d.getMonth() + 1).padStart(2, '0'); state.viewDate = `${ny}-${nm}`; saveState(); render(); }  function render() { const [y, m] = state.viewDate.split('-').map(Number); const monthDate = new Date(y, m - 1, 1); const monthText = monthDate.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' }); $('monthLabel').textContent = monthText.charAt(0).toUpperCase() + monthText.slice(1); $('filterBtn').textContent = `Filtro: ${state.filter === 'all' ? 'Todos' : state.filter === 'pending' ? 'Pendientes' : 'Pagados'}`;
+    // Estado temporal de desbloqueo por aporte: `${expenseId}_${shareIndex}` -> boolean
+    const unlockedShares = new Map();
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function formatMoney(num) {
+      const n = Number(num) || 0;
+      return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        maximumFractionDigits: 0
+      }).format(n);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.expenses)) {
+            state.expenses = parsed.expenses;
+          }
+          if (parsed.filter) state.filter = parsed.filter;
+          if (parsed.viewDate) state.viewDate = parsed.viewDate;
+        }
+      } catch (e) {
+        console.warn('Error cargando datos locales:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Error guardando datos locales:', e);
+      }
+    }
+
+    function isExpenseSettled(exp) {
+      const allSharesPaid = Array.isArray(exp.shares) && exp.shares.length > 0 && exp.shares.every(s => s.paid);
+      const allInstallmentsPaid = exp.installments && exp.installments.total > 0
+        ? exp.installments.paid >= exp.installments.total
+        : true;
+      return allSharesPaid && allInstallmentsPaid;
+    }
+
+    function getPendingAmount(exp) {
+      if (isExpenseSettled(exp)) return 0;
+      const total = Number(exp.amount) || 0;
+      if (!Array.isArray(exp.shares) || exp.shares.length === 0) return total;
+      const unpaidShares = exp.shares.filter(s => !s.paid);
+      if (unpaidShares.length === 0) return 0;
+      return unpaidShares.reduce((acc, s) => acc + (Number(s.amount) || 0), 0);
+    }
+
+    function shiftMonth(delta) {
+      const [y, m] = state.viewDate.split('-').map(Number);
+      const d = new Date(y, (m - 1) + delta, 1);
+      const ny = d.getFullYear();
+      const nm = String(d.getMonth() + 1).padStart(2, '0');
+      state.viewDate = `${ny}-${nm}`;
+      saveState();
+      render();
+    }
+
+    function render() {
+      const [y, m] = state.viewDate.split('-').map(Number);
+      const monthDate = new Date(y, m - 1, 1);
+      const monthText = monthDate.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+      $('monthLabel').textContent = monthText.charAt(0).toUpperCase() + monthText.slice(1);
+      $('filterBtn').textContent = `Filtro: ${state.filter === 'all' ? 'Todos' : state.filter === 'pending' ? 'Pendientes' : 'Pagados'}`;
 
       const currentYm = new Date().toISOString().slice(0, 7);
       const monthExpenses = state.expenses.filter(e => (e.date || '').slice(0, 7) === state.viewDate);
@@ -623,7 +701,7 @@
           amountBlockHtml = `
             <div>
               <div class="amount-main">Cuota: ${formatMoney(perInstallment)} · Restante: ${formatMoney(remainingMoney)}</div>
-              <div class="amount-sub">Cuotas pendientes: ${remInst} de${totalInst}</div>
+              <div class="amount-sub">Cuotas pendientes: ${remInst} de ${totalInst}</div>
             </div>
             <div class="amount-original-dim">Total original: ${formatMoney(exp.amount)}</div>
           `;
@@ -643,6 +721,271 @@
           return `
             <div class="share-row">
               <div class="share-info">
-                <strong>${escapeHtml(sh.person \vert{}\vert{} `Aporte ${idx + 1}`)}</strong>: ${formatMoney(sh.amount)}
+                <strong>${escapeHtml(sh.person || `Aporte ${idx + 1}`)}</strong>: ${formatMoney(sh.amount)}
               </div>
-              <div class="share-c
+              <div class="share-controls">
+                <button
+                  type="button"
+                  class="status-chip ${statusClass}"
+                  ${!isUnlocked ? 'disabled' : ''}
+                  onclick="toggleSharePaid('${exp.id}', ${idx})"
+                  title="${isUnlocked ? 'Toca para cambiar estado' : 'Desbloquea primero para cambiar estado'}"
+                >
+                  ${statusLabel}
+                </button>
+                ${
+                  !isUnlocked
+                    ? `<button type="button" class="btn btn-sm" onclick="unlockShare('${exp.id}', ${idx})">🔓 Desbloquear</button>`
+                    : `<button type="button" class="btn btn-sm btn-success" onclick="lockShare('${exp.id}', ${idx})" title="Aceptar y bloquear">✓ Aceptar</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="expense-card ${dimCard ? 'settled' : ''}">
+            <div class="expense-top">
+              <div>
+                <h2 class="expense-name">${escapeHtml(exp.name)}</h2>
+                <div class="expense-meta">${badges.join('')}</div>
+              </div>
+              <button type="button" class="btn btn-sm" onclick="openEditModal('${exp.id}')">⚙ Configurar</button>
+            </div>
+            <div class="amounts-box">${amountBlockHtml}</div>
+            <div class="shares-section">${sharesHtml}</div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function unlockShare(expenseId, shareIndex) {
+      unlockedShares.set(`${expenseId}_${shareIndex}`, true);
+      render();
+    }
+
+    function toggleSharePaid(expenseId, shareIndex) {
+      const key = `${expenseId}_${shareIndex}`;
+      if (!unlockedShares.get(key)) return;
+      const exp = state.expenses.find(e => e.id === expenseId);
+      if (!exp || !exp.shares[shareIndex]) return;
+      exp.shares[shareIndex].paid = !exp.shares[shareIndex].paid;
+      saveState();
+      render();
+    }
+
+    function lockShare(expenseId, shareIndex) {
+      const key = `${expenseId}_${shareIndex}`;
+      unlockedShares.delete(key);
+      saveState();
+      render();
+      showToast('Estado confirmado y bloqueado');
+    }
+
+    function setOptionalBox(boxId, active) {
+      const el = $(boxId);
+      if (active) el.classList.add('active');
+      else el.classList.remove('active');
+    }
+
+    function openNewModal() {
+      $('modalTitle').textContent = 'Nuevo gasto';
+      $('editingId').value = '';
+      $('expenseName').value = '';
+      $('expenseAmount').value = '';
+      $('expenseDate').value = `${state.viewDate}-${String(new Date().getDate()).padStart(2, '0')}`;
+      $('payer1Name').value = 'Aporte 1';
+      $('payer2Name').value = 'Aporte 2';
+      $('installmentsTotal').value = '';
+      $('installmentsPaid').value = '';
+      $('revolvingNote').value = '';
+      $('splitPct1').value = '50';
+
+      setOptionalBox('installmentsBox', false);
+      setOptionalBox('revolvingBox', false);
+      setOptionalBox('splitBox', false);
+      $('deleteExpenseBtn').style.display = 'none';
+      $('expenseModal').classList.add('open');
+      $('expenseName').focus();
+    }
+
+    function openEditModal(expenseId) {
+      const exp = state.expenses.find(e => e.id === expenseId);
+      if (!exp) return;
+
+      $('modalTitle').textContent = 'Configurar gasto';
+      $('editingId').value = exp.id;
+      $('expenseName').value = exp.name || '';
+      $('expenseAmount').value = exp.amount ?? 0;
+      $('expenseDate').value = exp.date || `${state.viewDate}-01`;
+
+      const s0 = (exp.shares && exp.shares[0]) || { person: 'Aporte 1' };
+      const s1 = (exp.shares && exp.shares[1]) || { person: 'Aporte 2' };
+      $('payer1Name').value = s0.person || 'Aporte 1';
+      $('payer2Name').value = s1.person || 'Aporte 2';
+
+      const hasInst = !!(exp.installments && exp.installments.total > 0);
+      $('installmentsTotal').value = hasInst ? exp.installments.total : '';
+      $('installmentsPaid').value = hasInst ? (exp.installments.paid || 0) : '';
+      setOptionalBox('installmentsBox', hasInst);
+
+      const hasRev = !!(exp.revolving && exp.revolving.enabled);
+      $('revolvingNote').value = hasRev ? (exp.revolving.note || '') : '';
+      setOptionalBox('revolvingBox', hasRev);
+
+      const hasSplit = typeof exp.splitPct1 === 'number';
+      $('splitPct1').value = hasSplit ? exp.splitPct1 : 50;
+      setOptionalBox('splitBox', hasSplit);
+
+      $('deleteExpenseBtn').style.display = 'inline-flex';
+      $('expenseModal').classList.add('open');
+    }
+
+    function closeModal() {
+      $('expenseModal').classList.remove('open');
+    }
+
+    $('expenseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = $('editingId').value || `exp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const name = $('expenseName').value.trim();
+      const amount = Math.max(0, Number($('expenseAmount').value) || 0);
+      const date = $('expenseDate').value || `${state.viewDate}-01`;
+      const p1 = ($('payer1Name').value || '').trim() || 'Aporte 1';
+      const p2 = ($('payer2Name').value || '').trim() || 'Aporte 2';
+
+      const instActive = $('installmentsBox').classList.contains('active');
+      const instTotal = instActive ? Math.max(0, parseInt($('installmentsTotal').value, 10) || 0) : 0;
+      const instPaid = instActive ? Math.max(0, parseInt($('installmentsPaid').value, 10) || 0) : 0;
+
+      const revActive = $('revolvingBox').classList.contains('active');
+      const revNote = revActive ? ($('revolvingNote').value || '').trim() : '';
+
+      const splitActive = $('splitBox').classList.contains('active');
+      const pct1 = splitActive ? Math.min(100, Math.max(0, Number($('splitPct1').value) || 0)) : 50;
+
+      const existing = state.expenses.find(item => item.id === id);
+      const prevPaid0 = existing && existing.shares && existing.shares[0] ? !!existing.shares[0].paid : false;
+      const prevPaid1 = existing && existing.shares && existing.shares[1] ? !!existing.shares[1].paid : false;
+
+      const amt1 = (amount * pct1) / 100;
+      const amt2 = amount - amt1;
+
+      const updated = {
+        id,
+        name: name || 'Gasto sin nombre',
+        amount,
+        date,
+        installments: instTotal > 0 ? { total: instTotal, paid: Math.min(instPaid, instTotal) } : null,
+        revolving: revActive ? { enabled: true, note: revNote } : null,
+        splitPct1: splitActive ? pct1 : null,
+        shares: [
+          { person: p1, amount: amt1, paid: prevPaid0 },
+          { person: p2, amount: amt2, paid: prevPaid1 }
+        ]
+      };
+
+      if (existing) {
+        state.expenses = state.expenses.map(item => item.id === id ? updated : item);
+      } else {
+        state.expenses.unshift(updated);
+      }
+
+      const newYm = date.slice(0, 7);
+      if (newYm) state.viewDate = newYm;
+
+      saveState();
+      closeModal();
+      render();
+      showToast('Gasto guardado');
+    });
+
+    $('deleteExpenseBtn').addEventListener('click', () => {
+      const id = $('editingId').value;
+      if (!id) return;
+      state.expenses = state.expenses.filter(item => item.id !== id);
+      saveState();
+      closeModal();
+      render();
+      showToast('Gasto eliminado');
+    });
+
+    $('openNewExpenseBtn').addEventListener('click', openNewModal);
+    $('closeModalBtn').addEventListener('click', closeModal);
+    $('cancelModalBtn').addEventListener('click', closeModal);
+    $('prevMonthBtn').addEventListener('click', () => shiftMonth(-1));
+    $('nextMonthBtn').addEventListener('click', () => shiftMonth(1));
+
+    $('filterBtn').addEventListener('click', () => {
+      state.filter = state.filter === 'all' ? 'pending' : state.filter === 'pending' ? 'paid' : 'all';
+      saveState();
+      render();
+    });
+
+    $('clearAllBtn').addEventListener('click', () => {
+      if (!state.expenses.length) return;
+      state.expenses = [];
+      unlockedShares.clear();
+      saveState();
+      render();
+      showToast('Lista vaciada');
+    });
+
+    $('toggleInstallmentsBtn').addEventListener('click', () => {
+      $('installmentsBox').classList.toggle('active');
+    });
+    $('toggleRevolvingBtn').addEventListener('click', () => {
+      $('revolvingBox').classList.toggle('active');
+    });
+    $('toggleSplitBtn').addEventListener('click', () => {
+      $('splitBox').classList.toggle('active');
+    });
+
+    $('expenseModal').addEventListener('click', (e) => {
+      if (e.target === $('expenseModal')) closeModal();
+    });
+
+    // Registro básico de manifiesto y Service Worker para soporte PWA
+    (function setupPWA() {
+      try {
+        const manifest = {
+          name: 'Control de Gastos',
+          short_name: 'Gastos',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0b1120',
+          theme_color: '#0f172a'
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+          const swCode = `
+            self.addEventListener('install', e => self.skipWaiting());
+            self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', e => {
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (_) {}
+    })();
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
