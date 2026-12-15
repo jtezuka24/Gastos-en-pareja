@@ -1,11 +1,117 @@
-<!-- ... existing code ... -->
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="./manifest.json">
     <title>Cuentas en Pareja - Gestión de Gastos Compartidos</title>
     <!-- Tailwind CSS -->
-<!-- ... existing code ... -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* Animaciones suaves */
+        .tab-transition {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal-sheet {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        /* Pantalla de bienvenida inicial (Splash Screen) */
+        #splash-screen {
+            transition: opacity 0.65s ease, visibility 0.65s ease;
+        }
+        #splash-screen.splash-fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+        .animate-heart {
+            animation: pulseHeart 1.4s ease-in-out infinite;
+        }
+
+        /* Ocultar barras de desplazamiento en contenedores horizontales */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        input, select {
+            user-select: text;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex justify-center min-h-screen">
+
+    <!-- PANTALLA DE BIENVENIDA ANIMADA -->
+    <div id="splash-screen" class="fixed inset-0 z-50 bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white flex flex-col items-center justify-center p-6 text-center">
+        <div class="relative mb-6">
+            <div class="w-24 h-24 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-2xl">
+                <i data-lucide="wallet" class="w-11 h-11 text-indigo-300"></i>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-lg absolute -bottom-2 -right-2 border-2 border-indigo-950 animate-heart">
+                <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+            </div>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">Cuentas en Pareja</h1>
+        <p class="text-xs text-indigo-200 mt-1.5 max-w-xs">Organización transparente, recordatorios inteligentes y finanzas sin estrés</p>
+        <div class="mt-8 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-400 animate-bounce" style="animation-delay: 0ms;"></span>
+            <span class="w-2 h-2 rounded-full bg-indigo-300 animate-bounce" style="animation-delay: 150ms;"></span>
+            <span class="w-2 h-2 rounded-full bg-white animate-bounce" style="animation-delay: 300ms;"></span>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal Estilo App Móvil -->
+    <div class="w-full max-w-md bg-slate-50 min-h-screen shadow-2xl relative flex flex-col pb-20">
+
+        <!-- BARRA SUPERIOR (HEADER) -->
+        <header class="bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-30 shadow-xs">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Botón Menú / Inicio -->
+                <button onclick="openStartHub()" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-bold transition" title="Inicio, Espacios y QR">
+                    <i data-lucide="menu" class="w-4 h-4 text-indigo-600"></i>
+                    <span class="hidden min-[380px]:inline">Menú</span>
+                </button>
+
                 <!-- Selector rápido de Persona Activa y Espacio -->
                 <div class="flex flex-col items-center flex-1 min-w-0">
                     <div class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
@@ -23,7 +129,646 @@
                         </span>
                     </div>
                 </div>
-<!-- ... existing code ... -->
+
+                <!-- Botón Notificaciones / Recordatorios -->
+                <button onclick="openRemindersModal()" class="relative p-2 text-slate-600 hover:bg-slate-100 rounded-full transition" aria-label="Notificaciones">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span id="notification-badge" class="hidden absolute top-1 right-1 w-4 h-4 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- BANNER DE ALERTA DE RECORDATORIO INMINENTE (3 DÍAS ANTES) -->
+        <div id="urgent-reminder-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-amber-800 text-xs">
+                <i data-lucide="clock" class="w-4 h-4 text-amber-600 flex-shrink-0"></i>
+                <p id="urgent-reminder-text" class="font-medium leading-snug"></p>
+            </div>
+            <button onclick="dismissUrgentBanner()" class="text-amber-600 hover:text-amber-800 p-1">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- CONTENIDO PRINCIPAL POR PESTAÑAS -->
+        <main class="flex-1 px-4 pt-4 space-y-5 overflow-y-auto">
+
+            <!-- ================= PESTAÑA 1: TABLERO (HOME) ================= -->
+            <section id="view-dashboard" class="space-y-5">
+                
+                <!-- Tarjeta Resumen Mensual -->
+                <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-2xl p-5 shadow-lg">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-slate-300 text-xs font-medium">Total Compromisos del Mes</p>
+                            <h2 id="dash-total-month" class="text-3xl font-extrabold tracking-tight mt-0.5">$0</h2>
+                        </div>
+                        <span id="dash-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                            Al día
+                        </span>
+                    </div>
+
+                    <!-- Barra de Progreso General -->
+                    <div class="space-y-1.5 mb-4">
+                        <div class="flex justify-between text-xs text-slate-300">
+                            <span>Progreso pagado</span>
+                            <span id="dash-progress-pct" class="font-semibold text-white">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-700/80 rounded-full overflow-hidden">
+                            <div id="dash-progress-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Desglose Pagado vs Pendiente -->
+                    <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-700/70">
+                        <div>
+                            <p class="text-[11px] text-slate-400">Ya pagado</p>
+                            <p id="dash-paid-amount" class="text-base font-bold text-emerald-400">$0</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[11px] text-slate-400">Falta por pagar</p>
+                            <p id="dash-pending-amount" class="text-base font-bold text-amber-300">$0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjetas Individuales por Persona -->
+                <div id="person-cards-container" class="grid grid-cols-2 gap-3">
+                    <!-- Persona 1 -->
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="card-p1-name" class="text-xs font-bold text-indigo-700 truncate">Persona 1</span>
+                            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Le corresponde</p>
+                        <p id="card-p1-assigned" class="text-base font-extrabold text-slate-800">$0</p>
+                        <div class="mt-2 pt-2 border-t border-slate-100 flex justify-between text-[11px]">
+                            <span class="text-emerald-600 font-medium">Pagó: <b id="card-p1-paid">$0</b></span>
+                            <span class="text-slate-500">Falta: <b id="card-p1-pending">$0</b></span>
+                        </div>
+                    </div>
+
+                    <!-- Persona 2 -->
+                    <div id="card-p2-box" class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="card-p2-name" class="text-xs font-bold text-teal-700 truncate">Persona 2</span>
+                            <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                        </div>
+                        <p class="text-[11px] text-slate-400">Le corresponde</p>
+                        <p id="card-p2-assigned" class="text-base font-extrabold text-slate-800">$0</p>
+                        <div class="mt-2 pt-2 border-t border-slate-100 flex justify-between text-[11px]">
+                            <span class="text-emerald-600 font-medium">Pagó: <b id="card-p2-paid">$0</b></span>
+                            <span class="text-slate-500">Falta: <b id="card-p2-pending">$0</b></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Próximos Vencimientos -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-800">Próximos Vencimientos</h3>
+                        <button onclick="switchTab('expenses')" class="text-xs font-semibold text-indigo-600 hover:underline">Ver todos</button>
+                    </div>
+                    <div id="dash-upcoming-list" class="space-y-2.5">
+                        <!-- Renderizado dinámico -->
+                    </div>
+                </div>
+
+                <!-- Historial de Auditoría / Registro de Movimientos -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="history" class="w-4 h-4 text-slate-500"></i>
+                            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Registro de Actividad</h3>
+                        </div>
+                        <span class="text-[11px] text-slate-400">Últimos cambios</span>
+                    </div>
+                    <div id="audit-log-list" class="space-y-2 max-h-40 overflow-y-auto pr-1 text-xs">
+                        <!-- Logs dinámicos -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PESTAÑA 2: GASTOS Y PAGOS ================= -->
+            <section id="view-expenses" class="hidden space-y-4">
+                
+                <!-- Selector de Mes y Botón Agregar -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center bg-white border border-slate-200 rounded-xl px-2 py-1 shadow-xs">
+                        <button onclick="changeMonth(-1)" class="p-1 text-slate-500 hover:text-slate-800">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <span id="expenses-month-selector" class="text-xs font-bold text-slate-800 px-2 min-w-[95px] text-center">Diciembre 2026</span>
+                        <button onclick="changeMonth(1)" class="p-1 text-slate-500 hover:text-slate-800">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <button onclick="openAddExpenseModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition active:scale-95">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Nuevo Gasto</span>
+                    </button>
+                </div>
+
+                <!-- Filtros rápidos -->
+                <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="setExpenseFilter('all')" id="filter-all" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-white">Todos</button>
+                    <button onclick="setExpenseFilter('pending')" id="filter-pending" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200">Pendientes / Parciales</button>
+                    <button onclick="setExpenseFilter('paid')" id="filter-paid" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200">Pagados</button>
+                </div>
+
+                <!-- Lista de Gastos del Mes -->
+                <div id="expenses-list-container" class="space-y-3">
+                    <!-- Tarjetas dinámicas de gastos -->
+                </div>
+            </section>
+
+            <!-- ================= PESTAÑA 3: CALENDARIO ================= -->
+            <section id="view-calendar" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+                    <div class="flex items-center justify-between mb-4">
+                        <button onclick="changeCalendarMonth(-1)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        <div class="text-center">
+                            <h3 id="calendar-month-title" class="text-sm font-extrabold text-slate-800">Diciembre 2026</h3>
+                            <p id="calendar-today-subtitle" class="text-[10px] font-medium text-indigo-600 mt-0.5">Hoy: --</p>
+                        </div>
+                        <button onclick="changeCalendarMonth(1)" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600">
+                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Días de la semana -->
+                    <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400 mb-2">
+                        <span>Dom</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span>
+                    </div>
+
+                    <!-- Cuadrícula del calendario -->
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1 text-center">
+                        <!-- Días dinámicos -->
+                    </div>
+
+                    <!-- Leyenda -->
+                    <div class="flex flex-wrap items-center justify-center gap-3 mt-4 pt-3 border-t border-slate-100 text-[10px] text-slate-500">
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-600"></span> Hoy</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Pagado</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Pendiente</span>
+                        <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Vencido / Festivo</span>
+                    </div>
+                </div>
+
+                <!-- Detalle del día seleccionado -->
+                <div id="calendar-day-details" class="space-y-2.5">
+                    <h4 id="calendar-selected-date-label" class="text-xs font-bold text-slate-700 uppercase tracking-wider">Selecciona un día para ver detalle</h4>
+                    <div id="calendar-day-events" class="space-y-2">
+                        <p class="text-xs text-slate-400 bg-white p-4 rounded-xl border border-slate-200/70 text-center">Toca una fecha marcada en el calendario.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PESTAÑA 4: AJUSTES Y PAREJA ================= -->
+            <section id="view-settings" class="hidden space-y-4">
+                
+                <!-- Nombres de la pareja y Modo del Espacio -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="users" class="w-4 h-4 text-indigo-600"></i>
+                            Configuración de la Pareja
+                        </h3>
+                        <span id="settings-mode-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Compartido</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3" id="settings-names-grid">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nombre Persona 1</label>
+                            <input type="text" id="setting-p1-name" onchange="updatePartnerNames()" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div id="setting-p2-wrapper">
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nombre Persona 2</label>
+                            <input type="text" id="setting-p2-name" onchange="updatePartnerNames()" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                    <p id="settings-solo-note" class="hidden text-[11px] text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+                        Este espacio está en <b>Modo Individual</b>. Si luego quieres compartirlo con tu pareja, solo genera el código QR en el Menú Principal y tus datos actuales se conservarán.
+                    </p>
+                </div>
+
+                <!-- Gestión de Compromisos Base (Plantilla Recurrente) -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">Compromisos Mensuales Fijos</h3>
+                            <p class="text-[11px] text-slate-500">Se aplican automáticamente al iniciar un mes nuevo.</p>
+                        </div>
+                    </div>
+                    <div id="recurring-templates-list" class="space-y-2">
+                        <!-- Lista de plantillas recurrentes -->
+                    </div>
+                </div>
+
+                <!-- Herramientas de Respaldo y Reinicio -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                    <h3 class="text-sm font-bold text-slate-800">Opciones del Sistema</h3>
+                    <div class="grid grid-cols-1 gap-2.5">
+                        <button onclick="copyMonthlySummary()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition">
+                            <i data-lucide="share-2" class="w-4 h-4 text-indigo-600"></i>
+                            Copiar Resumen del Mes para WhatsApp
+                        </button>
+                        <button onclick="resetDemoData()" class="w-full py-2.5 px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            Restaurar Datos de Ejemplo Iniciales
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- BARRA DE NAVEGACIÓN INFERIOR (TABS) -->
+        <nav class="fixed bottom-0 w-full max-w-md bg-white border-t border-slate-200 px-2 py-2 flex justify-around items-center z-30">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center gap-1 text-indigo-600 font-bold text-[11px] px-3 py-1 rounded-xl">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span>Resumen</span>
+            </button>
+            <button onclick="switchTab('expenses')" id="nav-expenses" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-medium text-[11px] px-3 py-1 rounded-xl">
+                <i data-lucide="receipt" class="w-5 h-5"></i>
+                <span>Gastos</span>
+            </button>
+            <button onclick="switchTab('calendar')" id="nav-calendar" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-medium text-[11px] px-3 py-1 rounded-xl">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                <span>Calendario</span>
+            </button>
+            <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-medium text-[11px] px-3 py-1 rounded-xl">
+                <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                <span>Ajustes</span>
+            </button>
+        </nav>
+
+        <!-- ==================== MODAL: DETALLE Y PAGO DE UN GASTO ==================== -->
+        <div id="modal-expense-detail" class="hidden fixed inset-0 z-50 bg-slate-900/60 modal-backdrop flex items-end justify-center">
+            <div class="bg-white w-full max-w-md rounded-t-3xl p-5 modal-sheet max-h-[90vh] overflow-y-auto space-y-4">
+                <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <span id="detail-category-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600">Categoría</span>
+                        <h3 id="detail-title" class="text-lg font-extrabold text-slate-900 mt-1">Nombre del Gasto</h3>
+                        <p id="detail-due-info" class="text-xs text-slate-500 mt-0.5">Vence el día 15</p>
+                    </div>
+                    <button onclick="closeModal('modal-expense-detail')" class="p-1.5 bg-slate-100 rounded-full text-slate-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Alerta si vence en festivo/fin de semana -->
+                <div id="detail-holiday-alert" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-start gap-2.5 text-xs text-rose-800">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5"></i>
+                    <div>
+                        <p class="font-bold">¡Ojo con la fecha de vencimiento!</p>
+                        <p id="detail-holiday-text" class="mt-0.5">Cae en fin de semana o festivo. Se recomienda pagar el día hábil anterior.</p>
+                    </div>
+                </div>
+
+                <!-- Resumen Financiero del Compromiso -->
+                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 space-y-2">
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-500">Valor total del compromiso:</span>
+                        <span id="detail-total-amount" class="font-extrabold text-slate-900">$0</span>
+                    </div>
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-500">Total abonado entre ambos:</span>
+                        <span id="detail-paid-total" class="font-bold text-emerald-600">$0</span>
+                    </div>
+                    <div class="flex justify-between text-xs pt-2 border-t border-slate-200">
+                        <span class="font-semibold text-slate-700">Saldo pendiente por cubrir:</span>
+                        <span id="detail-remaining-total" class="font-extrabold text-amber-600">$0</span>
+                    </div>
+                </div>
+
+                <!-- Control Individual de Aportes (Persona 1 y Persona 2) -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Estado de Aportes</h4>
+                        <span class="text-[10px] text-slate-400">Solo cada persona marca su propio pago</span>
+                    </div>
+
+                    <!-- Bloque Persona 1 -->
+                    <div id="detail-p1-card" class="border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p id="detail-p1-label" class="text-xs font-bold text-indigo-700">Persona 1</p>
+                                <p class="text-[11px] text-slate-500">Cuota asignada: <b id="detail-p1-assigned">$0</b></p>
+                            </div>
+                            <span id="detail-p1-status-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Pendiente</span>
+                        </div>
+                        <div id="detail-p1-controls" class="pt-1">
+                            <!-- Controles interactivos inyectados según usuario activo -->
+                        </div>
+                    </div>
+
+                    <!-- Bloque Persona 2 -->
+                    <div id="detail-p2-card" class="border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p id="detail-p2-label" class="text-xs font-bold text-teal-700">Persona 2</p>
+                                <p class="text-[11px] text-slate-500">Cuota asignada: <b id="detail-p2-assigned">$0</b></p>
+                            </div>
+                            <span id="detail-p2-status-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Pendiente</span>
+                        </div>
+                        <div id="detail-p2-controls" class="pt-1">
+                            <!-- Controles interactivos inyectados según usuario activo -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Acciones adicionales del gasto -->
+                <div class="pt-2 border-t border-slate-100 flex justify-between items-center">
+                    <button onclick="deleteCurrentExpense()" class="text-xs font-semibold text-rose-600 hover:underline flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Eliminar este gasto
+                    </button>
+                    <button onclick="closeModal('modal-expense-detail')" class="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl">
+                        Listo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MODAL: AGREGAR NUEVO GASTO ==================== -->
+        <div id="modal-add-expense" class="hidden fixed inset-0 z-50 bg-slate-900/60 modal-backdrop flex items-end justify-center">
+            <div class="bg-white w-full max-w-md rounded-t-3xl p-5 modal-sheet max-h-[90vh] overflow-y-auto space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="text-base font-extrabold text-slate-900">Registrar Nuevo Gasto</h3>
+                    <button onclick="closeModal('modal-add-expense')" class="p-1.5 bg-slate-100 rounded-full text-slate-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <form id="form-add-expense" onsubmit="handleCreateExpense(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Concepto / Nombre del Gasto</label>
+                        <input type="text" id="new-exp-name" required placeholder="Ej. Arriendo, Internet, Mercado..." class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Valor Total ($)</label>
+                            <input type="number" id="new-exp-amount" required min="1" step="any" oninput="recalculateSplitPreview()" placeholder="0" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Día de Vencimiento</label>
+                            <input type="number" id="new-exp-day" required min="1" max="31" value="15" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Categoría</label>
+                            <select id="new-exp-category" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500">
+                                <option value="Vivienda">Vivienda / Arriendo</option>
+                                <option value="Servicios">Servicios Públicos</option>
+                                <option value="Internet/TV">Internet / Telefonía</option>
+                                <option value="Alimentación">Mercado / Comida</option>
+                                <option value="Deudas">Cuotas / Créditos</option>
+                                <option value="Otros">Otros Compromisos</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Frecuencia</label>
+                            <select id="new-exp-recurring" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500">
+                                <option value="true">Fijo todos los meses</option>
+                                <option value="false">Solo este mes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Tipo de División -->
+                    <div id="new-exp-split-section" class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+                        <label class="block text-xs font-bold text-slate-700">¿Cómo se divide este gasto?</label>
+                        <select id="new-exp-split-type" onchange="toggleCustomSplitFields(); recalculateSplitPreview();" class="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
+                            <option value="50_50">50% / 50% (Mitad cada uno)</option>
+                            <option value="p1_100">100% Persona 1</option>
+                            <option value="p2_100">100% Persona 2</option>
+                            <option value="custom_pct">Porcentaje personalizado (%)</option>
+                            <option value="custom_amount">Monto fijo personalizado ($)</option>
+                        </select>
+
+                        <!-- Campos personalizados ocultos por defecto -->
+                        <div id="custom-pct-box" class="hidden grid grid-cols-2 gap-2 pt-1">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500">% Persona 1</label>
+                                <input type="number" id="new-exp-p1-pct" value="60" min="0" max="100" oninput="syncPctInputs(); recalculateSplitPreview();" class="w-full text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500">% Persona 2</label>
+                                <input type="number" id="new-exp-p2-pct" value="40" min="0" max="100" readonly class="w-full text-xs bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-500">
+                            </div>
+                        </div>
+
+                        <div id="custom-amount-box" class="hidden grid grid-cols-2 gap-2 pt-1">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500">Monto Persona 1 ($)</label>
+                                <input type="number" id="new-exp-p1-fixed" value="0" min="0" oninput="recalculateSplitPreview()" class="w-full text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500">Monto Persona 2 ($)</label>
+                                <input type="number" id="new-exp-p2-fixed" value="0" min="0" readonly class="w-full text-xs bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-500">
+                            </div>
+                        </div>
+
+                        <!-- Vista previa de cuánto paga cada uno -->
+                        <div class="flex justify-between text-[11px] pt-2 border-t border-slate-200 text-slate-600">
+                            <span><b id="preview-p1-name">Persona 1</b>: <span id="preview-p1-val" class="font-bold text-indigo-700">$0</span></span>
+                            <span><b id="preview-p2-name">Persona 2</b>: <span id="preview-p2-val" class="font-bold text-teal-700">$0</span></span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-3 rounded-xl shadow-md transition">
+                        Guardar Compromiso
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ==================== MODAL: RECORDATORIOS Y NOTIFICACIONES ==================== -->
+        <div id="modal-reminders" class="hidden fixed inset-0 z-50 bg-slate-900/60 modal-backdrop flex items-end justify-center">
+            <div class="bg-white w-full max-w-md rounded-t-3xl p-5 modal-sheet max-h-[85vh] overflow-y-auto space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="bell-ring" class="w-4 h-4 text-indigo-600"></i>
+                        <h3 class="text-base font-extrabold text-slate-900">Centro de Recordatorios</h3>
+                    </div>
+                    <button onclick="closeModal('modal-reminders')" class="p-1.5 bg-slate-100 rounded-full text-slate-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div id="reminders-modal-list" class="space-y-2.5">
+                    <!-- Recordatorios generados dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MODAL: INICIO / MENÚ DE ESPACIOS Y QR ==================== -->
+        <div id="modal-start-hub" class="hidden fixed inset-0 z-50 bg-slate-900/70 modal-backdrop flex items-end justify-center">
+            <div class="bg-white w-full max-w-md rounded-t-3xl p-5 modal-sheet max-h-[92vh] overflow-y-auto space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600">Gestión de Espacios</span>
+                        <h3 class="text-lg font-extrabold text-slate-900">Menú Principal</h3>
+                    </div>
+                    <button onclick="closeStartHub()" class="p-1.5 bg-slate-100 rounded-full text-slate-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Lista de espacios creados -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold text-slate-700 uppercase tracking-wider">Tus Espacios Guardados</p>
+                        <span id="spaces-count-badge" class="text-[11px] text-slate-400">1 espacio</span>
+                    </div>
+                    <div id="spaces-list-container" class="space-y-2">
+                        <!-- Renderizado dinámico de espacios -->
+                    </div>
+                </div>
+
+                <!-- Acciones principales del menú -->
+                <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                    <p class="text-xs font-bold text-slate-700 uppercase tracking-wider">¿Qué deseas hacer?</p>
+
+                    <button onclick="openCreateSpaceModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl p-3.5 text-left flex items-center gap-3 shadow-sm transition">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="folder-plus" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-extrabold">Crear un Nuevo Espacio</p>
+                            <p class="text-[11px] text-indigo-100">Para ti solo o compartido con tu pareja</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openQrScannerModal()" class="w-full bg-teal-600 hover:bg-teal-700 text-white rounded-2xl p-3.5 text-left flex items-center gap-3 shadow-sm transition">
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="scan-line" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-extrabold">Unirse con Código QR</p>
+                            <p class="text-[11px] text-teal-100">Escanea el código de tu pareja para entrar como usuario</p>
+                        </div>
+                    </button>
+
+                    <button onclick="openInviteQrModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-2xl p-3.5 text-left flex items-center gap-3 transition">
+                        <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center flex-shrink-0 text-indigo-600">
+                            <i data-lucide="qr-code" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-extrabold">Invitar a mi Pareja (Mostrar mi QR)</p>
+                            <p class="text-[11px] text-slate-500">Comparte tu espacio actual y conserva tus datos</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MODAL: CREAR NUEVO ESPACIO ==================== -->
+        <div id="modal-create-space" class="hidden fixed inset-0 z-50 bg-slate-900/70 modal-backdrop flex items-end justify-center">
+            <div class="bg-white w-full max-w-md rounded-t-3xl p-5 modal-sheet space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="text-base font-extrabold text-slate-900">Crear Nuevo Espacio</h3>
+                    <button onclick="closeModal('modal-create-space')" class="p-1.5 bg-slate-100 rounded-full text-slate-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <form onsubmit="handleCreateSpace(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nombre del Espacio</label>
+                        <input type="text" id="new-space-name" required placeholder="Ej. Apartamento, Viaje, Mis Gastos..." class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Modalidad</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="new-space-mode" value="shared" checked onchange="toggleNewSpaceModeFields()" class="peer hidden">
+                                <div class="border border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 rounded-xl p-3 text-center transition">
+                                    <i data-lucide="users" class="w-4 h-4 mx-auto text-indigo-600 mb-1"></i>
+                                    <p class="text-xs font-bold text-slate-800">En Pareja</p>
+                                    <p class="text-[10px] text-slate-500">2 personas</p>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="new-space-mode" value="solo" onchange="toggleNewSpaceModeFields()" class="peer hidden">
+                                <div class="border border-slate-200 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 rounded-xl p-3 text-center transition">
+                                    <i data-lucide="user" class="w-4 h-4 mx-auto text-indigo-600 mb-1"></i>
+                                    <p class="text-xs font-bold text-slate-800">Solo para mí</p>
+                                    <p class="text-[10px] text-slate-500">Individual</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3" id="new-space-names-grid">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Tu Nombre</label>
+                            <input type="text" id="new-space-p1" value="Persona 1" required class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                        </div>
+                        <div id="new-space-p2-box">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre Pareja</label>
+                            <input type="text" id="new-space-p2" value="Persona 2" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-3 rounded-xl shadow-md">
+                        Crear y Abrir Espacio
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ==================== MODAL: ESCANEAR QR PARA UNIRSE ==================== -->
+        <div id="modal-qr-scanner" class="hidden fixed inset-0 z-50 bg-slate-900/80 modal-backdrop flex items-end justify-center">
+            <div class="bg-white w-full max-w-md rounded-t-3xl p-5 modal-sheet space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="text-base font-extrabold text-slate-900">Unirse con Código QR</h3>
+                    <button onclick="closeModal('modal-qr-scanner')" class="p-1.5 bg-slate-100 rounded-full text-slate-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Visor simulado de cámara QR -->
+                <div class="bg-slate-900 rounded-2xl p-6 text-center text-white relative overflow-hidden">
+                    <div class="w-40 h-40 mx-auto border-2 border-teal-400 rounded-2xl flex flex-col items-center justify-center relative bg-slate-800/60">
+                        <i data-lucide="qr-code" class="w-16 h-16 text-teal-300 opacity-80"></i>
+                        <span class="text-[10px] text-teal-200 mt-2 font-mono" id="demo-qr-code-label">QR-HOGAR-2026</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-3">Apunta la cámara al código QR de tu pareja o simula el escaneo abajo.</p>
+                    <button onclick="simulateScanQr()" class="mt-3 bg-teal-500 hover:bg-teal-600 text-slate-950 font-extrabold text-xs px-4 py-2 rounded-xl shadow-md">
+                        Simular Escaneo Exitoso
+                    </button>
+                </div>
+
+                <!-- Ingreso manual de código -->
+                <form onsubmit="submitManualInviteCode(event)" class="space-y-2">
+                    <label class="block text-[11px] font-bold text-slate-600">O escribe el código de invitación manualmente:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="manual-qr-input" placeholder="Ej. space-hogar o enlace" class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 uppercase font-mono">
+                        <button type="submit" class="bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl">Unirme</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ==================== MODAL: INVITAR PAREJA (MI CÓDIGO QR) ==================== -->
+        <div id="modal-invite-qr" class="hidden fixed inset-0 z-50 bg-slate-900/75 modal-backdrop flex items-end justify-center">
+            <div class="bg-white w-full max-w-md rounded-t-3xl p-5 modal-sheet space-y-4 text-center">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 text-left">
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900">Invitar a tu Pareja</h3>
+                        <p class="text-[11px] text-slate-500">Todos tus gastos actuales se conservarán intactos</p>
+                    </div>
+                    <button onclick="closeModal('modal-invite-qr')" class="p-1.5 bg-slate-100 rounded-full text-slate-500">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
                 <div class="mt-4 flex flex-col items-center">
                     <div class="w-44 h-44 rounded-2xl bg-white border-2 border-slate-200 flex flex-col items-center justify-center p-2 shadow-xs">
                         <img id="invite-qr-image" src="" alt="Código QR de invitación" class="w-32 h-32 object-contain rounded-lg">
@@ -41,18 +786,185 @@
                         </button>
                     </div>
                 </div>
-<!-- ... existing code ... -->
+            </div>
+        </div>
+
+        <!-- TOAST DE CONFIRMACIÓN FLOTANTE -->
+        <div id="toast-notification" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 whitespace-nowrap">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toast-message">Acción guardada</span>
+        </div>
+
+    </div>
+
+    <!-- ==================== LÓGICA DE LA APLICACIÓN ==================== -->
+    <script>
+        // Nombres de meses en español
+        const MONTH_NAMES = [
+            "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+            "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+        ];
+        const SHORT_MONTHS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+        // Sincronización dinámica con la fecha real del dispositivo y zona horaria local
+        function getSystemCalendarNow() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const day = now.getDate();
+            const pad = (n) => String(n).padStart(2, '0');
+            return {
+                dateObj: new Date(year, month, day),
+                year,
+                month,
+                day,
+                todayStr: `${year}-${pad(month + 1)}-${pad(day)}`,
+                monthKey: `${year}-${pad(month + 1)}`,
+                formattedFull: `${day} de ${MONTH_NAMES[month]} de ${year}`
+            };
+        }
+
+        const CALENDAR_NOW = getSystemCalendarNow();
         const TODAY_STR = CALENDAR_NOW.todayStr;
         const ACTIVE_MONTH_KEY = CALENDAR_NOW.monthKey;
         const LOCAL_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Bogota";
         const FIREBASE_DB_URL = "https://cuentas-en-pareja-default-rtdb.firebaseio.com";
 
         // Festivos de ejemplo por fecha (YYYY-MM-DD)
-<!-- ... existing code ... -->
+        const HOLIDAYS_DB = {
+            "2026-01-01": "Año Nuevo",
+            "2026-01-12": "Día de los Reyes Magos",
+            "2026-03-23": "Día de San José",
+            "2026-04-02": "Jueves Santo",
+            "2026-04-03": "Viernes Santo",
+            "2026-05-01": "Día del Trabajo",
+            "2026-05-18": "Ascensión del Señor",
+            "2026-06-08": "Corpus Christi",
+            "2026-06-15": "Sagrado Corazón",
+            "2026-06-29": "San Pedro y San Pablo",
+            "2026-07-20": "Día de la Independencia",
+            "2026-08-07": "Batalla de Boyacá",
+            "2026-08-17": "Asunción de la Virgen",
+            "2026-10-12": "Día de la Raza",
+            "2026-11-02": "Todos los Santos",
+            "2026-11-16": "Independencia de Cartagena",
+            "2026-12-08": "Inmaculada Concepción",
+            "2026-12-25": "Navidad"
+        };
+
+        // Función auxiliar para construir el espacio por defecto sincronizado con el mes actual del dispositivo
+        function createDefaultSpaceData() {
+            const curYear = CALENDAR_NOW.year;
+            const curMonth = CALENDAR_NOW.month;
+            const curDay = CALENDAR_NOW.day;
+            const pad = (n) => String(n).padStart(2, '0');
+            const mKey = ACTIVE_MONTH_KEY;
+
+            const daysInCurMonth = new Date(curYear, curMonth + 1, 0).getDate();
+            const safeDay = (d) => Math.min(d, daysInCurMonth);
+
+            const earlyDay = safeDay(Math.max(1, curDay - 4));
+            const soonDay = safeDay(Math.min(daysInCurMonth, curDay + 2));
+            const midDay = safeDay(Math.max(15, Math.min(daysInCurMonth, curDay + 7)));
+            const lateDay = safeDay(Math.max(25, daysInCurMonth));
+
+            const earlyPaid = earlyDay < curDay;
+
+            return {
+                id: "space-hogar",
+                name: "Hogar",
+                mode: "shared",
+                inviteCode: "QR-HOGAR-2026",
+                deviceUser: 1,
+                p1Name: "Persona 1",
+                p2Name: "Persona 2",
+                selectedMonth: mKey,
+                dismissed3dIds: [],
+                recurringTemplates: [
+                    { id: "tpl-1", name: "Arriendo Apartamento", amount: 1400000, dueDay: earlyDay, category: "Vivienda", splitType: "50_50", p1Pct: 50, p2Pct: 50, p1Fixed: 700000, p2Fixed: 700000 },
+                    { id: "tpl-2", name: "Servicio de Luz", amount: 160000, dueDay: soonDay, category: "Servicios", splitType: "50_50", p1Pct: 50, p2Pct: 50, p1Fixed: 80000, p2Fixed: 80000 },
+                    { id: "tpl-3", name: "Internet Fibra Óptica", amount: 120000, dueDay: midDay, category: "Internet/TV", splitType: "50_50", p1Pct: 50, p2Pct: 50, p1Fixed: 60000, p2Fixed: 60000 },
+                    { id: "tpl-4", name: "Mercado Quincenal", amount: 600000, dueDay: lateDay, category: "Alimentación", splitType: "custom_pct", p1Pct: 60, p2Pct: 40, p1Fixed: 360000, p2Fixed: 240000 }
+                ],
+                monthsData: {
+                    [mKey]: [
+                        {
+                            id: "exp-1",
+                            name: "Arriendo Apartamento",
+                            amount: 1400000,
+                            dueDay: earlyDay,
+                            category: "Vivienda",
+                            recurring: true,
+                            splitType: "50_50",
+                            p1Assigned: 700000,
+                            p2Assigned: 700000,
+                            p1Paid: earlyPaid ? 700000 : 0,
+                            p2Paid: earlyPaid ? 700000 : 0,
+                            p1Status: earlyPaid ? "paid" : "pending",
+                            p2Status: earlyPaid ? "paid" : "pending"
+                        },
+                        {
+                            id: "exp-2",
+                            name: "Servicio de Luz",
+                            amount: 160000,
+                            dueDay: soonDay,
+                            category: "Servicios",
+                            recurring: true,
+                            splitType: "50_50",
+                            p1Assigned: 80000,
+                            p2Assigned: 80000,
+                            p1Paid: 0,
+                            p2Paid: 0,
+                            p1Status: "pending",
+                            p2Status: "pending"
+                        },
+                        {
+                            id: "exp-3",
+                            name: "Internet Fibra Óptica",
+                            amount: 120000,
+                            dueDay: midDay,
+                            category: "Internet/TV",
+                            recurring: true,
+                            splitType: "50_50",
+                            p1Assigned: 60000,
+                            p2Assigned: 60000,
+                            p1Paid: 60000,
+                            p2Paid: 0,
+                            p1Status: "paid",
+                            p2Status: "pending"
+                        },
+                        {
+                            id: "exp-4",
+                            name: "Mercado Quincenal",
+                            amount: 600000,
+                            dueDay: lateDay,
+                            category: "Alimentación",
+                            recurring: true,
+                            splitType: "custom_pct",
+                            p1Assigned: 360000,
+                            p2Assigned: 240000,
+                            p1Paid: 0,
+                            p2Paid: 0,
+                            p1Status: "pending",
+                            p2Status: "pending"
+                        }
+                    ]
+                },
+                generalLog: [
+                    { time: `Hoy • ${pad(earlyDay)}/${pad(curMonth + 1)}`, text: `Calendario sincronizado automáticamente (${CALENDAR_NOW.formattedFull}).` }
+                ]
+            };
+        }
+
+        const initialRootState = {
+            activeSpaceId: "space-hogar",
+            spaces: [createDefaultSpaceData()]
+        };
+
         let rootState = JSON.parse(localStorage.getItem('pareja_gastos_root_v2')) || JSON.parse(JSON.stringify(initialRootState));
         let currentSelectedExpenseId = null;
         let calendarViewMonth = ACTIVE_MONTH_KEY;
-        let unlockedContributionKey = null; // Ej. "exp-1:1" cuando el usuario desbloquea su casilla para editarla
+        let unlockedContributionKey = null;
         let lastCloudSyncHash = "";
         let isSavingToCloud = false;
 
@@ -206,21 +1118,131 @@
                 pushSpaceToCloud(getActiveSpace());
             }
         }
-<!-- ... existing code ... -->
+
+        function formatCOP(val) {
+            return "$" + Math.round(val).toLocaleString("es-CO");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function addLog(text) {
+            const space = getActiveSpace();
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const actor = space.deviceUser === 1 ? space.p1Name : space.p2Name;
+            space.generalLog.unshift({ time: `Hoy ${timeStr}`, text: `${actor}: ${text}` });
+            if (space.generalLog.length > 25) space.generalLog.pop();
+            saveState();
+        }
+
+        // ==================== GESTIÓN DE MENÚ, ESPACIOS Y QR ====================
+        function openStartHub() {
+            renderSpacesList();
+            openModal('modal-start-hub');
+        }
+
+        function closeStartHub() {
+            closeModal('modal-start-hub');
+        }
+
+        function renderSpacesList() {
+            const container = document.getElementById('spaces-list-container');
+            document.getElementById('spaces-count-badge').textContent = `${rootState.spaces.length} ${rootState.spaces.length === 1 ? 'espacio' : 'espacios'}`;
+            container.innerHTML = '';
+
+            rootState.spaces.forEach(sp => {
+                const isActive = sp.id === rootState.activeSpaceId;
+                const modeLabel = sp.mode === 'solo' ? 'Individual' : `Compartido (${sp.p1Name} y ${sp.p2Name})`;
+                container.innerHTML += `
+                    <div onclick="selectSpace('${sp.id}')" class="cursor-pointer rounded-2xl p-3 border ${isActive ? 'border-indigo-600 bg-indigo-50/70' : 'border-slate-200 bg-white hover:bg-slate-50'} flex items-center justify-between transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'} flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="${sp.mode === 'solo' ? 'user' : 'users'}" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-extrabold text-slate-900 truncate">${sp.name}</p>
+                                <p class="text-[11px] text-slate-500 truncate">${modeLabel}</p>
+                            </div>
+                        </div>
+                        ${isActive ? '<span class="text-[10px] font-bold bg-indigo-600 text-white px-2 py-0.5 rounded-full">Activo</span>' : '<i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>'}
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
         function selectSpace(spaceId) {
             rootState.activeSpaceId = spaceId;
             saveState(false);
             pullSpaceFromCloud(spaceId, false);
             closeStartHub();
-            showToast(`Espacio '${getActiveSpace().name}' abierto`, "info");
+            showToast(`Espacio '${getActiveSpace().name}' abierto`);
+            renderApp();
         }
-<!-- ... existing code ... -->
+
+        function openCreateSpaceModal() {
+            closeStartHub();
+            document.getElementById('new-space-name').value = '';
+            document.querySelector('input[name="new-space-mode"][value="shared"]').checked = true;
+            toggleNewSpaceModeFields();
+            openModal('modal-create-space');
+        }
+
+        function toggleNewSpaceModeFields() {
+            const mode = document.querySelector('input[name="new-space-mode"]:checked').value;
+            const p2Box = document.getElementById('new-space-p2-box');
+            const namesGrid = document.getElementById('new-space-names-grid');
+            if (mode === 'solo') {
+                p2Box.classList.add('hidden');
+                namesGrid.classList.remove('grid-cols-2');
+                namesGrid.classList.add('grid-cols-1');
+            } else {
+                p2Box.classList.remove('hidden');
+                namesGrid.classList.remove('grid-cols-1');
+                namesGrid.classList.add('grid-cols-2');
+            }
+        }
+
+        function handleCreateSpace(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-space-name').value.trim();
+            const mode = document.querySelector('input[name="new-space-mode"]:checked').value;
+            const p1Name = document.getElementById('new-space-p1').value.trim() || "Persona 1";
+            const p2Name = mode === 'solo' ? "" : (document.getElementById('new-space-p2').value.trim() || "Persona 2");
+
+            const newId = 'space-' + Date.now();
+            const code = 'QR-' + name.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) + '-' + Math.floor(100 + Math.random() * 900);
+
+            const newSpace = {
+                id: newId,
+                name,
+                mode,
+                inviteCode: code,
+                deviceUser: 1,
+                p1Name,
+                p2Name,
+                selectedMonth: ACTIVE_MONTH_KEY,
+                dismissed3dIds: [],
+                recurringTemplates: [],
+                monthsData: {
+                    [ACTIVE_MONTH_KEY]: []
+                },
+                generalLog: [
+                    { time: `Hoy • ${CALENDAR_NOW.day}/${CALENDAR_NOW.month + 1}`, text: `Espacio '${name}' creado en modo ${mode === 'solo' ? 'individual' : 'compartido'}.` }
+                ]
+            };
+
             rootState.spaces.push(newSpace);
-            rootState.activeSpaceId = newSpace.id;
+            rootState.activeSpaceId = newId;
             saveState(true);
             closeModal('modal-create-space');
-            closeStartHub();
-            showToast(`Espacio '${name}' creado y sincronizado en la nube`, "success");
+            renderApp();
+            showToast(`Espacio '${name}' creado y sincronizado en la nube`);
         }
 
         function openQrScannerModal() {
@@ -282,7 +1304,7 @@
             temp.select();
             try { document.execCommand('copy'); } catch (_) {}
             document.body.removeChild(temp);
-            showToast("Enlace de invitación copiado para enviar a tu pareja", "success");
+            showToast("Enlace de invitación copiado para enviar a tu pareja");
         }
 
         function shareInviteWhatsApp() {
@@ -307,9 +1329,929 @@
             addLog(`Vinculación en vivo (${code}) completada. ${foundInCloud ? 'Datos sincronizados desde la nube.' : 'Segundo usuario conectado en este teléfono.'}`);
             saveState(true);
             renderApp();
-            showToast(wasSolo ? "¡Conectado! Ahora es compartido y conserva tus datos." : "¡Vinculado en vivo como segundo usuario!", "success");
+            showToast(wasSolo ? "¡Conectado! Ahora es compartido y conserva tus datos." : "¡Vinculado en vivo como segundo usuario!");
         }
-<!-- ... existing code ... -->
+
+        function getCurrentExpenses() {
+            const space = getActiveSpace();
+            const m = space.selectedMonth;
+            if (!space.monthsData[m]) {
+                space.monthsData[m] = space.recurringTemplates.map((tpl, idx) => ({
+                    id: `exp-${m}-${idx}-${Date.now()}`,
+                    name: tpl.name,
+                    amount: tpl.amount,
+                    dueDay: tpl.dueDay,
+                    category: tpl.category,
+                    recurring: true,
+                    splitType: tpl.splitType,
+                    p1Assigned: tpl.p1Fixed,
+                    p2Assigned: tpl.p2Fixed,
+                    p1Paid: 0,
+                    p2Paid: 0,
+                    p1Status: "pending",
+                    p2Status: "pending"
+                }));
+                saveState();
+            }
+            return space.monthsData[m];
+        }
+
+        function getExpenseDateInfo(monthKey, dueDay) {
+            const [year, month] = monthKey.split('-').map(Number);
+            const maxDay = new Date(year, month, 0).getDate();
+            const validDay = Math.min(dueDay, maxDay);
+            const dateObj = new Date(year, month - 1, validDay);
+            const isoStr = `${year}-${String(month).padStart(2, '0')}-${String(validDay).padStart(2, '0')}`;
+            
+            const dayOfWeek = dateObj.getDay();
+            const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
+            const holidayName = HOLIDAYS_DB[isoStr] || null;
+
+            const todayObj = new Date(CALENDAR_NOW.year, CALENDAR_NOW.month, CALENDAR_NOW.day);
+            const diffTime = dateObj - todayObj;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            return {
+                dateObj,
+                isoStr,
+                validDay,
+                isWeekend,
+                holidayName,
+                isNonWorking: isWeekend || Boolean(holidayName),
+                diffDays
+            };
+        }
+
+        function getExpenseGlobalStatus(exp) {
+            const space = getActiveSpace();
+            const totalAssigned = space.mode === 'solo' ? exp.p1Assigned : (exp.p1Assigned + exp.p2Assigned);
+            const totalPaid = space.mode === 'solo' ? exp.p1Paid : (exp.p1Paid + exp.p2Paid);
+            if (totalPaid >= totalAssigned && totalAssigned > 0) return "paid";
+            if (totalPaid > 0) return "partial";
+            return "pending";
+        }
+
+        // ==================== RENDERIZADO PRINCIPAL ====================
+        function renderApp() {
+            const space = getActiveSpace();
+            const isSolo = space.mode === 'solo';
+
+            document.getElementById('current-space-label').textContent = space.name;
+
+            const [y, m] = space.selectedMonth.split('-').map(Number);
+            document.getElementById('current-month-label').textContent = `${SHORT_MONTHS[m - 1]} ${y}`;
+            document.getElementById('expenses-month-selector').textContent = `${MONTH_NAMES[m - 1]} ${y}`;
+
+            const activeUserPill = document.getElementById('active-user-pill');
+            const activeUserSep = document.getElementById('p2-user-pill-sep');
+            if (isSolo) {
+                activeUserPill.classList.add('hidden');
+                activeUserSep.classList.add('hidden');
+            } else {
+                activeUserPill.classList.remove('hidden');
+                activeUserSep.classList.remove('hidden');
+                const myName = space.deviceUser === 1 ? space.p1Name : space.p2Name;
+                document.getElementById('active-user-badge').textContent = `Tú: ${myName}`;
+            }
+
+            document.getElementById('setting-p1-name').value = space.p1Name;
+            document.getElementById('setting-p2-name').value = space.p2Name;
+            document.getElementById('settings-mode-badge').textContent = isSolo ? 'Modo Individual' : 'Compartido en Pareja';
+            const p2SettingWrap = document.getElementById('setting-p2-wrapper');
+            const namesGrid = document.getElementById('settings-names-grid');
+            const soloNote = document.getElementById('settings-solo-note');
+            if (isSolo) {
+                p2SettingWrap.classList.add('hidden');
+                namesGrid.classList.remove('grid-cols-2');
+                namesGrid.classList.add('grid-cols-1');
+                soloNote.classList.remove('hidden');
+            } else {
+                p2SettingWrap.classList.remove('hidden');
+                namesGrid.classList.remove('grid-cols-1');
+                namesGrid.classList.add('grid-cols-2');
+                soloNote.classList.add('hidden');
+            }
+
+            renderDashboard();
+            renderExpensesList();
+            renderCalendar();
+            renderRecurringTemplates();
+            evaluateReminders();
+            lucide.createIcons();
+        }
+
+        // ==================== TABLERO (DASHBOARD) ====================
+        function renderDashboard() {
+            const space = getActiveSpace();
+            const isSolo = space.mode === 'solo';
+            const expenses = getCurrentExpenses();
+            let totalMonth = 0, totalPaid = 0;
+            let p1Assigned = 0, p1Paid = 0;
+            let p2Assigned = 0, p2Paid = 0;
+
+            expenses.forEach(exp => {
+                const expTotal = isSolo ? exp.p1Assigned : exp.amount;
+                const expPaid = isSolo ? exp.p1Paid : (exp.p1Paid + exp.p2Paid);
+                totalMonth += expTotal;
+                totalPaid += expPaid;
+                p1Assigned += exp.p1Assigned;
+                p1Paid += exp.p1Paid;
+                p2Assigned += exp.p2Assigned;
+                p2Paid += exp.p2Paid;
+            });
+
+            const pendingMonth = Math.max(0, totalMonth - totalPaid);
+            const pct = totalMonth > 0 ? Math.round((totalPaid / totalMonth) * 100) : 0;
+
+            document.getElementById('dash-total-month').textContent = formatCOP(totalMonth);
+            document.getElementById('dash-paid-amount').textContent = formatCOP(totalPaid);
+            document.getElementById('dash-pending-amount').textContent = formatCOP(pendingMonth);
+            document.getElementById('dash-progress-pct').textContent = `${pct}%`;
+            document.getElementById('dash-progress-bar').style.width = `${pct}%`;
+
+            const statusPill = document.getElementById('dash-status-pill');
+            if (pct === 100 && totalMonth > 0) {
+                statusPill.textContent = "100% Cubierto";
+                statusPill.className = "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+            } else {
+                statusPill.textContent = `${expenses.filter(e => getExpenseGlobalStatus(e) !== 'paid').length} pendientes`;
+                statusPill.className = "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30";
+            }
+
+            const cardsContainer = document.getElementById('person-cards-container');
+            const p2CardBox = document.getElementById('card-p2-box');
+            if (isSolo) {
+                p2CardBox.classList.add('hidden');
+                cardsContainer.classList.remove('grid-cols-2');
+                cardsContainer.classList.add('grid-cols-1');
+            } else {
+                p2CardBox.classList.remove('hidden');
+                cardsContainer.classList.remove('grid-cols-1');
+                cardsContainer.classList.add('grid-cols-2');
+            }
+
+            document.getElementById('card-p1-name').textContent = space.p1Name;
+            document.getElementById('card-p1-assigned').textContent = formatCOP(p1Assigned);
+            document.getElementById('card-p1-paid').textContent = formatCOP(p1Paid);
+            document.getElementById('card-p1-pending').textContent = formatCOP(Math.max(0, p1Assigned - p1Paid));
+
+            document.getElementById('card-p2-name').textContent = space.p2Name;
+            document.getElementById('card-p2-assigned').textContent = formatCOP(p2Assigned);
+            document.getElementById('card-p2-paid').textContent = formatCOP(p2Paid);
+            document.getElementById('card-p2-pending').textContent = formatCOP(Math.max(0, p2Assigned - p2Paid));
+
+            const upcomingContainer = document.getElementById('dash-upcoming-list');
+            const pendingList = expenses
+                .filter(e => getExpenseGlobalStatus(e) !== 'paid')
+                .sort((a, b) => a.dueDay - b.dueDay)
+                .slice(0, 3);
+
+            if (pendingList.length === 0) {
+                upcomingContainer.innerHTML = `<div class="bg-white p-4 rounded-2xl border border-slate-200/70 text-center text-xs text-slate-500">¡Excelente! No hay pagos pendientes en este mes.</div>`;
+            } else {
+                upcomingContainer.innerHTML = pendingList.map(exp => {
+                    const dInfo = getExpenseDateInfo(space.selectedMonth, exp.dueDay);
+                    const status = getExpenseGlobalStatus(exp);
+                    const badgeClass = dInfo.diffDays < 0 ? "bg-rose-100 text-rose-700" : (dInfo.diffDays <= 3 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600");
+                    const dueLabel = dInfo.diffDays < 0 ? `Vencido hace ${Math.abs(dInfo.diffDays)}d` : (dInfo.diffDays === 0 ? "Vence HOY" : `En ${dInfo.diffDays} días (Día ${dInfo.validDay})`);
+
+                    return `
+                        <div onclick="openExpenseDetail('${exp.id}')" class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <p class="text-xs font-bold text-slate-800">${exp.name}</p>
+                                    ${dInfo.isNonWorking ? '<span class="w-2 h-2 rounded-full bg-rose-500" title="Cae en festivo o fin de semana"></span>' : ''}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md ${badgeClass}">${dueLabel}</span>
+                                    ${status === 'partial' ? '<span class="text-[10px] font-bold text-indigo-600">Pago parcial</span>' : ''}
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-extrabold text-slate-900">${formatCOP(isSolo ? exp.p1Assigned : exp.amount)}</p>
+                                <p class="text-[10px] text-indigo-600 font-semibold">Gestionar →</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const logContainer = document.getElementById('audit-log-list');
+            logContainer.innerHTML = space.generalLog.map(item => `
+                <div class="flex items-start gap-2 text-[11px] text-slate-600 border-b border-slate-100 pb-1.5 last:border-0">
+                    <span class="text-[10px] font-semibold text-slate-400 whitespace-nowrap">${item.time}</span>
+                    <span>${item.text}</span>
+                </div>
+            `).join('');
+        }
+
+        // ==================== LISTA DE GASTOS ====================
+        let currentExpenseFilter = 'all';
+
+        function setExpenseFilter(filter) {
+            currentExpenseFilter = filter;
+            document.querySelectorAll('.filter-chip').forEach(btn => {
+                btn.className = "filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200";
+            });
+            document.getElementById(`filter-${filter}`).className = "filter-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-white";
+            renderExpensesList();
+        }
+
+        function renderExpensesList() {
+            const space = getActiveSpace();
+            const isSolo = space.mode === 'solo';
+            const expenses = getCurrentExpenses().slice().sort((a, b) => a.dueDay - b.dueDay);
+            const filtered = expenses.filter(exp => {
+                const st = getExpenseGlobalStatus(exp);
+                if (currentExpenseFilter === 'pending') return st !== 'paid';
+                if (currentExpenseFilter === 'paid') return st === 'paid';
+                return true;
+            });
+
+            const container = document.getElementById('expenses-list-container');
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-200/70">No hay gastos en esta categoría para este mes.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(exp => {
+                const status = getExpenseGlobalStatus(exp);
+                const dInfo = getExpenseDateInfo(space.selectedMonth, exp.dueDay);
+                const displayTotal = isSolo ? exp.p1Assigned : exp.amount;
+                const displayPaid = isSolo ? exp.p1Paid : (exp.p1Paid + exp.p2Paid);
+                const progressPct = displayTotal > 0 ? Math.min(100, Math.round((displayPaid / displayTotal) * 100)) : 0;
+
+                let statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Pendiente</span>`;
+                if (status === 'paid') statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Pagado 100%</span>`;
+                if (status === 'partial') statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Abono Parcial (${progressPct}%)</span>`;
+
+                return `
+                    <div onclick="openExpenseDetail('${exp.id}')" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3 cursor-pointer hover:border-indigo-300 transition">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] font-semibold text-slate-400 uppercase">${exp.category}</span>
+                                    ${exp.recurring ? '<span class="text-[10px] text-indigo-500 font-semibold">• Mensual</span>' : ''}
+                                </div>
+                                <h4 class="text-sm font-extrabold text-slate-900 mt-0.5">${exp.name}</h4>
+                                <p class="text-[11px] text-slate-500 mt-0.5">
+                                    Vence: Día ${dInfo.validDay} 
+                                    ${dInfo.isNonWorking ? `<span class="text-rose-600 font-semibold">(${dInfo.holidayName || 'Fin de semana'})</span>` : ''}
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-base font-extrabold text-slate-900">${formatCOP(displayTotal)}</p>
+                                <div class="mt-1">${statusBadge}</div>
+                            </div>
+                        </div>
+
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${status === 'paid' ? 'bg-emerald-500' : 'bg-indigo-500'} rounded-full" style="width: ${progressPct}%"></div>
+                        </div>
+
+                        ${isSolo ? `
+                        <div class="flex justify-between items-center text-[11px] pt-1 text-slate-600">
+                            <span class="flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full ${exp.p1Status === 'paid' ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
+                                ${space.p1Name}: <b>${formatCOP(exp.p1Paid)}</b> / ${formatCOP(exp.p1Assigned)}
+                            </span>
+                            <span class="text-indigo-600 font-semibold">Toca para gestionar →</span>
+                        </div>
+                        ` : `
+                        <div class="grid grid-cols-2 gap-2 text-[11px] pt-1">
+                            <div class="flex items-center gap-1.5 text-slate-600">
+                                <span class="w-2 h-2 rounded-full ${exp.p1Status === 'paid' ? 'bg-emerald-500' : (exp.p1Paid > 0 ? 'bg-indigo-500' : 'bg-amber-400')}"></span>
+                                <span class="truncate">${space.p1Name}: <b>${formatCOP(exp.p1Paid)}</b>/${formatCOP(exp.p1Assigned)}</span>
+                            </div>
+                            <div class="flex items-center justify-end gap-1.5 text-slate-600">
+                                <span class="truncate">${space.p2Name}: <b>${formatCOP(exp.p2Paid)}</b>/${formatCOP(exp.p2Assigned)}</span>
+                                <span class="w-2 h-2 rounded-full ${exp.p2Status === 'paid' ? 'bg-emerald-500' : (exp.p2Paid > 0 ? 'bg-indigo-500' : 'bg-amber-400')}"></span>
+                            </div>
+                        </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== DETALLE Y CONTROL DE PAGOS POR PERSONA ====================
+        function openExpenseDetail(expId) {
+            const space = getActiveSpace();
+            const isSolo = space.mode === 'solo';
+            currentSelectedExpenseId = expId;
+            const exp = getCurrentExpenses().find(e => e.id === expId);
+            if (!exp) return;
+
+            const dInfo = getExpenseDateInfo(space.selectedMonth, exp.dueDay);
+            document.getElementById('detail-category-badge').textContent = exp.category;
+            document.getElementById('detail-title').textContent = exp.name;
+            document.getElementById('detail-due-info').textContent = `Vencimiento: Día ${dInfo.validDay} (${dInfo.isoStr})`;
+
+            const holidayAlert = document.getElementById('detail-holiday-alert');
+            if (dInfo.isNonWorking) {
+                holidayAlert.classList.remove('hidden');
+                const reason = dInfo.holidayName ? `festivo (${dInfo.holidayName})` : "fin de semana";
+                document.getElementById('detail-holiday-text').textContent = `Esta fecha cae en ${reason}. Los bancos pueden demorar el pago; procura hacerlo el día hábil anterior.`;
+            } else {
+                holidayAlert.classList.add('hidden');
+            }
+
+            const totalAmount = isSolo ? exp.p1Assigned : exp.amount;
+            const totalPaid = isSolo ? exp.p1Paid : (exp.p1Paid + exp.p2Paid);
+            document.getElementById('detail-total-amount').textContent = formatCOP(totalAmount);
+            document.getElementById('detail-paid-total').textContent = formatCOP(totalPaid);
+            document.getElementById('detail-remaining-total').textContent = formatCOP(Math.max(0, totalAmount - totalPaid));
+
+            const p2Card = document.getElementById('detail-p2-card');
+            if (isSolo) {
+                p2Card.classList.add('hidden');
+            } else {
+                p2Card.classList.remove('hidden');
+            }
+
+            renderPersonContributionControls(exp, 1);
+            if (!isSolo) {
+                renderPersonContributionControls(exp, 2);
+            }
+
+            openModal('modal-expense-detail');
+            lucide.createIcons();
+        }
+
+        function renderPersonContributionControls(exp, personNum) {
+            const space = getActiveSpace();
+            const isP1 = personNum === 1;
+            const name = isP1 ? space.p1Name : space.p2Name;
+            const assigned = isP1 ? exp.p1Assigned : exp.p2Assigned;
+            const paid = isP1 ? exp.p1Paid : exp.p2Paid;
+            const status = isP1 ? exp.p1Status : exp.p2Status;
+            const isCurrentUser = space.deviceUser === personNum;
+
+            document.getElementById(`detail-p${personNum}-label`).textContent = `${name} ${isCurrentUser ? '(Tú)' : ''}`;
+            document.getElementById(`detail-p${personNum}-assigned`).textContent = formatCOP(assigned);
+
+            const badge = document.getElementById(`detail-p${personNum}-status-badge`);
+            if (assigned === 0) {
+                badge.textContent = "No aplica ($0)";
+                badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500";
+            } else if (status === 'paid') {
+                badge.textContent = "Pagado completo";
+                badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+            } else if (paid > 0) {
+                badge.textContent = `Abonó ${formatCOP(paid)}`;
+                badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800";
+            } else {
+                badge.textContent = "Pendiente";
+                badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+            }
+
+            const controlsContainer = document.getElementById(`detail-p${personNum}-controls`);
+            const lockKey = `${exp.id}:${personNum}`;
+            const isLockedAfterSave = (paid > 0 || status === 'paid') && unlockedContributionKey !== lockKey;
+
+            if (assigned === 0) {
+                controlsContainer.innerHTML = `<p class="text-[11px] text-slate-400 italic">No tiene cuota asignada en este gasto.</p>`;
+                return;
+            }
+
+            if (!isCurrentUser) {
+                controlsContainer.innerHTML = `
+                    <div class="bg-slate-50 rounded-xl p-2.5 flex items-center gap-2 text-[11px] text-slate-500">
+                        <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
+                        <span>Solo <b>${name}</b> desde su usuario puede marcar o abonar su parte.</span>
+                    </div>
+                `;
+                return;
+            }
+
+            if (isLockedAfterSave) {
+                const statusSummary = status === 'paid'
+                    ? `Pago completo confirmado (${formatCOP(paid)})`
+                    : `Abono registrado: ${formatCOP(paid)} de ${formatCOP(assigned)}`;
+
+                controlsContainer.innerHTML = `
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i>
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-bold text-emerald-900 truncate">${statusSummary}</p>
+                                <p class="text-[10px] text-emerald-700">Bloqueado para evitar ediciones por error</p>
+                            </div>
+                        </div>
+                        <button onclick="unlockContributionEdit('${exp.id}', ${personNum})" class="flex-shrink-0 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-[11px] font-bold px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-2xs">
+                            <i data-lucide="pencil" class="w-3 h-3 text-indigo-600"></i> Editar
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            const remainingForPerson = Math.max(0, assigned - paid);
+            controlsContainer.innerHTML = `
+                <div class="space-y-2">
+                    <div class="flex gap-2">
+                        <button onclick="markPersonFullPaid('${exp.id}', ${personNum})" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i> Marcar mi parte pagada
+                        </button>
+                        ${paid > 0 ? `
+                        <button onclick="resetPersonPayment('${exp.id}', ${personNum})" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold px-3 py-2 rounded-xl" title="Revertir a $0">
+                            Limpiar
+                        </button>` : ''}
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="partial-input-${personNum}" min="1" max="${remainingForPerson > 0 ? remainingForPerson : assigned}" placeholder="Abonar otro monto ($)" class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500">
+                        <button onclick="registerPersonPartialPayment('${exp.id}', ${personNum})" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                            Abonar
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function unlockContributionEdit(expId, personNum) {
+            unlockedContributionKey = `${expId}:${personNum}`;
+            openExpenseDetail(expId);
+        }
+
+        function markPersonFullPaid(expId, personNum) {
+            const exp = getCurrentExpenses().find(e => e.id === expId);
+            if (!exp) return;
+
+            if (personNum === 1) {
+                exp.p1Paid = exp.p1Assigned;
+                exp.p1Status = "paid";
+            } else {
+                exp.p2Paid = exp.p2Assigned;
+                exp.p2Status = "paid";
+            }
+
+            unlockedContributionKey = null;
+            addLog(`pagó el 100% de su cuota en "${exp.name}" (${formatCOP(personNum === 1 ? exp.p1Assigned : exp.p2Assigned)}).`);
+            saveState();
+            renderApp();
+            openExpenseDetail(expId);
+            showToast("¡Pago confirmado y bloqueado!");
+        }
+
+        function registerPersonPartialPayment(expId, personNum) {
+            const input = document.getElementById(`partial-input-${personNum}`);
+            const addVal = parseFloat(input.value);
+            if (!addVal || addVal <= 0) {
+                showToast("Ingresa un monto válido para abonar");
+                return;
+            }
+
+            const exp = getCurrentExpenses().find(e => e.id === expId);
+            if (!exp) return;
+
+            if (personNum === 1) {
+                exp.p1Paid = Math.min(exp.p1Assigned, exp.p1Paid + addVal);
+                exp.p1Status = exp.p1Paid >= exp.p1Assigned ? "paid" : "partial";
+            } else {
+                exp.p2Paid = Math.min(exp.p2Assigned, exp.p2Paid + addVal);
+                exp.p2Status = exp.p2Paid >= exp.p2Assigned ? "paid" : "partial";
+            }
+
+            unlockedContributionKey = null;
+            addLog(`abonó ${formatCOP(addVal)} en "${exp.name}".`);
+            saveState();
+            renderApp();
+            openExpenseDetail(expId);
+            showToast("Abono registrado y bloqueado");
+        }
+
+        function resetPersonPayment(expId, personNum) {
+            const exp = getCurrentExpenses().find(e => e.id === expId);
+            if (!exp) return;
+
+            if (personNum === 1) {
+                exp.p1Paid = 0;
+                exp.p1Status = "pending";
+            } else {
+                exp.p2Paid = 0;
+                exp.p2Status = "pending";
+            }
+
+            unlockedContributionKey = null;
+            addLog(`restableció su pago a pendiente en "${exp.name}".`);
+            saveState();
+            renderApp();
+            openExpenseDetail(expId);
+            showToast("Estado restablecido a pendiente");
+        }
+
+        function deleteCurrentExpense() {
+            const space = getActiveSpace();
+            const list = getCurrentExpenses();
+            const idx = list.findIndex(e => e.id === currentSelectedExpenseId);
+            if (idx === -1) return;
+            const removed = list.splice(idx, 1)[0];
+            addLog(`eliminó el gasto "${removed.name}".`);
+            saveState();
+            closeModal('modal-expense-detail');
+            renderApp();
+            showToast("Gasto eliminado");
+        }
+
+        // ==================== CREAR NUEVO GASTO ====================
+        function openAddExpenseModal() {
+            const space = getActiveSpace();
+            const isSolo = space.mode === 'solo';
+            document.getElementById('form-add-expense').reset();
+            document.getElementById('preview-p1-name').textContent = space.p1Name;
+            document.getElementById('preview-p2-name').textContent = space.p2Name;
+
+            const splitSection = document.getElementById('new-exp-split-section');
+            if (isSolo) {
+                splitSection.classList.add('hidden');
+                document.getElementById('new-exp-split-type').value = 'p1_100';
+            } else {
+                splitSection.classList.remove('hidden');
+                document.getElementById('new-exp-split-type').value = '50_50';
+            }
+
+            toggleCustomSplitFields();
+            recalculateSplitPreview();
+            openModal('modal-add-expense');
+        }
+
+        function toggleCustomSplitFields() {
+            const type = document.getElementById('new-exp-split-type').value;
+            document.getElementById('custom-pct-box').classList.toggle('hidden', type !== 'custom_pct');
+            document.getElementById('custom-amount-box').classList.toggle('hidden', type !== 'custom_amount');
+        }
+
+        function syncPctInputs() {
+            let p1 = parseFloat(document.getElementById('new-exp-p1-pct').value) || 0;
+            p1 = Math.max(0, Math.min(100, p1));
+            document.getElementById('new-exp-p2-pct').value = 100 - p1;
+        }
+
+        function calculateSplitAmounts() {
+            const space = getActiveSpace();
+            const total = parseFloat(document.getElementById('new-exp-amount').value) || 0;
+            if (space.mode === 'solo') {
+                return { p1: total, p2: 0 };
+            }
+
+            const type = document.getElementById('new-exp-split-type').value;
+            let p1 = 0, p2 = 0;
+
+            if (type === '50_50') {
+                p1 = total / 2;
+                p2 = total / 2;
+            } else if (type === 'p1_100') {
+                p1 = total;
+                p2 = 0;
+            } else if (type === 'p2_100') {
+                p1 = 0;
+                p2 = total;
+            } else if (type === 'custom_pct') {
+                const p1Pct = parseFloat(document.getElementById('new-exp-p1-pct').value) || 0;
+                p1 = (total * p1Pct) / 100;
+                p2 = total - p1;
+            } else if (type === 'custom_amount') {
+                p1 = Math.min(total, parseFloat(document.getElementById('new-exp-p1-fixed').value) || 0);
+                p2 = Math.max(0, total - p1);
+                document.getElementById('new-exp-p2-fixed').value = p2;
+            }
+            return { p1, p2 };
+        }
+
+        function recalculateSplitPreview() {
+            const { p1, p2 } = calculateSplitAmounts();
+            document.getElementById('preview-p1-val').textContent = formatCOP(p1);
+            document.getElementById('preview-p2-val').textContent = formatCOP(p2);
+        }
+
+        function handleCreateExpense(e) {
+            e.preventDefault();
+            const space = getActiveSpace();
+            const name = document.getElementById('new-exp-name').value.trim();
+            const amount = parseFloat(document.getElementById('new-exp-amount').value);
+            const dueDay = parseInt(document.getElementById('new-exp-day').value);
+            const category = document.getElementById('new-exp-category').value;
+            const recurring = document.getElementById('new-exp-recurring').value === 'true';
+            const splitType = space.mode === 'solo' ? 'p1_100' : document.getElementById('new-exp-split-type').value;
+            const { p1, p2 } = calculateSplitAmounts();
+
+            const newExp = {
+                id: 'exp-' + Date.now(),
+                name,
+                amount,
+                dueDay,
+                category,
+                recurring,
+                splitType,
+                p1Assigned: p1,
+                p2Assigned: p2,
+                p1Paid: 0,
+                p2Paid: 0,
+                p1Status: "pending",
+                p2Status: "pending"
+            };
+
+            getCurrentExpenses().push(newExp);
+
+            if (recurring) {
+                space.recurringTemplates.push({
+                    id: 'tpl-' + Date.now(),
+                    name,
+                    amount,
+                    dueDay,
+                    category,
+                    splitType,
+                    p1Fixed: p1,
+                    p2Fixed: p2
+                });
+            }
+
+            addLog(`creó el compromiso "${name}" por ${formatCOP(amount)}.`);
+            saveState();
+            closeModal('modal-add-expense');
+            renderApp();
+            showToast("Gasto agregado al mes");
+        }
+
+        // ==================== CALENDARIO INTERACTIVO ====================
+        function renderCalendar() {
+            const space = getActiveSpace();
+            const [year, month] = calendarViewMonth.split('-').map(Number);
+            document.getElementById('calendar-month-title').textContent = `${MONTH_NAMES[month - 1]} ${year}`;
+            const todaySub = document.getElementById('calendar-today-subtitle');
+            if (todaySub) {
+                todaySub.textContent = `Hoy: ${CALENDAR_NOW.formattedFull} (${LOCAL_TIMEZONE})`;
+            }
+
+            const firstDayIndex = new Date(year, month - 1, 1).getDay();
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const expenses = space.monthsData[calendarViewMonth] || [];
+
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < firstDayIndex; i++) {
+                grid.innerHTML += `<div></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const isoStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayExpenses = expenses.filter(e => Math.min(e.dueDay, daysInMonth) === day);
+                const isHoliday = Boolean(HOLIDAYS_DB[isoStr]);
+                const isToday = isoStr === TODAY_STR;
+
+                let dotHtml = '';
+                if (dayExpenses.length > 0) {
+                    const allPaid = dayExpenses.every(e => getExpenseGlobalStatus(e) === 'paid');
+                    const dotColor = allPaid ? 'bg-emerald-500' : 'bg-amber-500';
+                    dotHtml = `<span class="w-1.5 h-1.5 rounded-full ${dotColor} mx-auto mt-0.5"></span>`;
+                } else if (isHoliday) {
+                    dotHtml = `<span class="w-1.5 h-1.5 rounded-full bg-rose-400 mx-auto mt-0.5"></span>`;
+                }
+
+                grid.innerHTML += `
+                    <button onclick="selectCalendarDay('${isoStr}', ${day})" class="py-1.5 rounded-xl flex flex-col items-center justify-center text-xs font-semibold transition ${isToday ? 'bg-indigo-600 text-white shadow-xs' : 'hover:bg-slate-100 text-slate-700'} ${isHoliday && !isToday ? 'text-rose-600 font-bold' : ''}">
+                        <span>${day}</span>
+                        ${dotHtml}
+                    </button>
+                `;
+            }
+        }
+
+        function selectCalendarDay(isoStr, day) {
+            const space = getActiveSpace();
+            const isSolo = space.mode === 'solo';
+            const [year, month] = isoStr.split('-').map(Number);
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const expenses = (space.monthsData[calendarViewMonth] || []).filter(e => Math.min(e.dueDay, daysInMonth) === day);
+            const holidayName = HOLIDAYS_DB[isoStr];
+            const dateObj = new Date(year, month - 1, day);
+            const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+
+            document.getElementById('calendar-selected-date-label').textContent = `Detalle del ${day} de ${MONTH_NAMES[month - 1]} ${year}`;
+            const container = document.getElementById('calendar-day-events');
+
+            let html = '';
+            if (holidayName || isWeekend) {
+                html += `
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 flex items-center gap-2">
+                        <i data-lucide="calendar-off" class="w-4 h-4 text-rose-600"></i>
+                        <span><b>Día no hábil:</b> ${holidayName ? holidayName : 'Fin de semana'}.</span>
+                    </div>
+                `;
+            }
+
+            if (expenses.length === 0) {
+                html += `<p class="text-xs text-slate-400 bg-white p-4 rounded-xl border border-slate-200/70 text-center">No hay compromisos programados para esta fecha.</p>`;
+            } else {
+                html += expenses.map(exp => {
+                    const st = getExpenseGlobalStatus(exp);
+                    return `
+                        <div onclick="openExpenseDetail('${exp.id}')" class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center justify-between cursor-pointer">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">${exp.name}</p>
+                                <p class="text-[11px] ${st === 'paid' ? 'text-emerald-600' : 'text-amber-600'} font-semibold">
+                                    ${st === 'paid' ? 'Pagado completo' : 'Pendiente / Parcial'}
+                                </p>
+                            </div>
+                            <span class="text-xs font-extrabold text-slate-900">${formatCOP(isSolo ? exp.p1Assigned : exp.amount)}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function changeCalendarMonth(delta) {
+            const [y, m] = calendarViewMonth.split('-').map(Number);
+            const d = new Date(y, m - 1 + delta, 1);
+            calendarViewMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            renderCalendar();
+        }
+
+        // ==================== MOTOR DE RECORDATORIOS INTELIGENTES ====================
+        function evaluateReminders() {
+            const space = getActiveSpace();
+            const isSolo = space.mode === 'solo';
+            const expenses = space.monthsData[ACTIVE_MONTH_KEY] || [];
+            const alerts = [];
+
+            expenses.forEach(exp => {
+                if (getExpenseGlobalStatus(exp) === 'paid') return;
+                const dInfo = getExpenseDateInfo(ACTIVE_MONTH_KEY, exp.dueDay);
+                const valText = formatCOP(isSolo ? exp.p1Assigned : exp.amount);
+
+                if (dInfo.diffDays < 0) {
+                    alerts.push({
+                        id: exp.id,
+                        type: "overdue",
+                        title: `¡Pago vencido! ${exp.name}`,
+                        desc: `Venció hace ${Math.abs(dInfo.diffDays)} día(s) (Día ${dInfo.validDay}). Valor: ${valText}.`
+                    });
+                } else if (dInfo.diffDays === 0) {
+                    alerts.push({
+                        id: exp.id,
+                        type: "today",
+                        title: `Vence HOY: ${exp.name}`,
+                        desc: `Hoy es el día límite de pago (${valText}).`
+                    });
+                } else if (dInfo.diffDays <= 3) {
+                    const holidayWarning = dInfo.isNonWorking ? ` ¡Atención! El día ${dInfo.validDay} es ${dInfo.holidayName || 'fin de semana'}, paga antes.` : '';
+                    alerts.push({
+                        id: exp.id,
+                        type: "soon_3d",
+                        title: `Faltan ${dInfo.diffDays} día(s) para: ${exp.name}`,
+                        desc: `Vence el día ${dInfo.validDay}.${holidayWarning}`
+                    });
+                }
+            });
+
+            const badge = document.getElementById('notification-badge');
+            if (alerts.length > 0) {
+                badge.textContent = alerts.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const banner = document.getElementById('urgent-reminder-banner');
+            const urgent = alerts.find(a => !space.dismissed3dIds.includes(a.id));
+            if (urgent) {
+                banner.classList.remove('hidden');
+                banner.dataset.alertId = urgent.id;
+                document.getElementById('urgent-reminder-text').textContent = `${urgent.title} — ${urgent.desc}`;
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            const modalList = document.getElementById('reminders-modal-list');
+            if (alerts.length === 0) {
+                modalList.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No tienes vencimientos próximos ni pagos atrasados.</p>`;
+            } else {
+                modalList.innerHTML = alerts.map(al => `
+                    <div onclick="closeModal('modal-reminders'); openExpenseDetail('${al.id}')" class="p-3.5 rounded-2xl border ${al.type === 'overdue' ? 'bg-rose-50 border-rose-200' : 'bg-amber-50 border-amber-200'} cursor-pointer">
+                        <p class="text-xs font-extrabold ${al.type === 'overdue' ? 'text-rose-800' : 'text-amber-900'}">${al.title}</p>
+                        <p class="text-[11px] ${al.type === 'overdue' ? 'text-rose-700' : 'text-amber-800'} mt-0.5">${al.desc}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function dismissUrgentBanner() {
+            const space = getActiveSpace();
+            const banner = document.getElementById('urgent-reminder-banner');
+            if (banner.dataset.alertId) {
+                space.dismissed3dIds.push(banner.dataset.alertId);
+                saveState();
+            }
+            banner.classList.add('hidden');
+        }
+
+        // ==================== AJUSTES Y PLANTILLAS RECURRENTES ====================
+        function renderRecurringTemplates() {
+            const space = getActiveSpace();
+            const isSolo = space.mode === 'solo';
+            const list = document.getElementById('recurring-templates-list');
+            if (space.recurringTemplates.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400">No hay gastos fijos configurados aún.</p>`;
+                return;
+            }
+            list.innerHTML = space.recurringTemplates.map((tpl, idx) => `
+                <div class="flex items-center justify-between bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-200/70 text-xs">
+                    <div>
+                        <p class="font-bold text-slate-800">${tpl.name}</p>
+                        <p class="text-[10px] text-slate-500">Día ${tpl.dueDay} • ${formatCOP(isSolo ? tpl.p1Fixed : tpl.amount)}</p>
+                    </div>
+                    <button onclick="removeTemplate(${idx})" class="text-rose-500 hover:text-rose-700 p-1" title="Dejar de repetir">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeTemplate(idx) {
+            const space = getActiveSpace();
+            const removed = space.recurringTemplates.splice(idx, 1)[0];
+            addLog(`quitó "${removed.name}" de los gastos fijos mensuales.`);
+            saveState();
+            renderApp();
+            showToast("Plantilla mensual eliminada");
+        }
+
+        function updatePartnerNames() {
+            const space = getActiveSpace();
+            space.p1Name = document.getElementById('setting-p1-name').value.trim() || "Persona 1";
+            if (space.mode !== 'solo') {
+                space.p2Name = document.getElementById('setting-p2-name').value.trim() || "Persona 2";
+            }
+            saveState();
+            renderApp();
+            showToast("Nombres actualizados");
+        }
+
+        function copyMonthlySummary() {
+            const space = getActiveSpace();
+            const isSolo = space.mode === 'solo';
+            const expenses = getCurrentExpenses();
+            const [y, m] = space.selectedMonth.split('-').map(Number);
+            let text = `📊 *Resumen ${space.name} - ${MONTH_NAMES[m - 1]} ${y}*\n\n`;
+            expenses.forEach(e => {
+                const st = getExpenseGlobalStatus(e) === 'paid' ? '✅ Pagado' : '⏳ Pendiente';
+                const val = isSolo ? e.p1Assigned : e.amount;
+                text += `• ${e.name}: ${formatCOP(val)} (${st})\n`;
+            });
+            navigator.clipboard?.writeText(text);
+            showToast("Resumen copiado al portapapeles");
+        }
+
+        function resetDemoData() {
+            localStorage.removeItem('pareja_gastos_root_v2');
+            rootState = JSON.parse(JSON.stringify(initialRootState));
+            saveState(true);
+            renderApp();
+            showToast("Datos iniciales restaurados");
+        }
+
+        // ==================== NAVEGACIÓN Y MODALES ====================
+        function switchTab(tabName) {
+            ['dashboard', 'expenses', 'calendar', 'settings'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    btn.className = "nav-btn flex flex-col items-center gap-1 text-indigo-600 font-bold text-[11px] px-3 py-1 rounded-xl";
+                } else {
+                    btn.className = "nav-btn flex flex-col items-center gap-1 text-slate-400 font-medium text-[11px] px-3 py-1 rounded-xl";
+                }
+            });
+            if (tabName === 'calendar') renderCalendar();
+        }
+
+        function changeMonth(delta) {
+            const space = getActiveSpace();
+            const [y, m] = space.selectedMonth.split('-').map(Number);
+            const d = new Date(y, m - 1 + delta, 1);
+            space.selectedMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            saveState();
+            renderApp();
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function openRemindersModal() {
+            evaluateReminders();
+            openModal('modal-reminders');
+        }
+
+        // Inicialización al cargar la página
         window.onload = async function() {
             setupInstallableApp();
             const params = new URLSearchParams(window.location.search);
@@ -338,9 +2280,7 @@
             }
         };
 
-        // =========================================================================
-        // REGISTRO DE SERVICE WORKER FÍSICO PARA APP INSTALABLE (PWABUILDER / ANDROID)
-        // =========================================================================
+        // Registro de Service Worker físico para App instalable (PWABuilder / Android)
         function setupInstallableApp() {
             try {
                 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -351,3 +2291,4 @@
     </script>
 </body>
 </html>
+```
